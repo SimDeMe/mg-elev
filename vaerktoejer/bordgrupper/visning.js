@@ -173,6 +173,14 @@
     return seats;
   }
 
+  // Rækkerne tegnes med tavlen øverst, som eleverne ser lokalet: forrækken først og hver række
+  // spejlet, så venstre på planen er elevernes venstre. "ti" er rækkens nummer i fordelingen.
+  function rowsFromBoard(tables){
+    return tables.map(function(table, ti){
+      return { table:table, ti:ti, seats: rowSeats(table).reverse() };
+    }).reverse();
+  }
+
   // Gitteret har mindst 10 kolonner, og flere hvis en række har fået ekstra elever,
   // så samme sædeplads altid står lige over hinanden i alle rækker.
   function rowColumns(tables){
@@ -180,7 +188,7 @@
   }
 
   // ---------- Lokalerne ----------
-  // Tavlen er forneden i alle tre planer. Firemandsbordene følger tegningen på væggen i lokalet:
+  // Tavlen er forneden ved bordene og øverst ved rækkerne. Firemandsbordene følger tegningen på væggen i lokalet:
   // 7 borde af to borde skubbet sammen med pladserne a-d, og bord 7 har en plads mere (e).
   // De sekskantede borde står i to forskudte rækker, tre forrest og to bagved, set fra tavlen.
   var ROOMS = {
@@ -598,9 +606,9 @@
     var cols = rowColumns(tables);
     var width = (92 / cols).toFixed(2);
     var html = '<table class="rowgrid">';
-    tables.forEach(function(table, ti){
-      html += '<tr><th>' + rowLabel(ti) + '</th>';
-      var seats = rowSeats(table);
+    rowsFromBoard(tables).forEach(function(r){
+      html += '<tr><th>' + rowLabel(r.ti) + '</th>';
+      var seats = r.seats;
       for(var c=0; c<cols; c++){
         var s = seats[c];
         if(!s){ html += '<td style="width:' + width + '%;"></td>'; continue; }
@@ -654,7 +662,7 @@
 
     html += '<div class="sectitle">' + ROOMS.fire.navn + '</div><div class="plancenter">' + fire + '</div>';
     html += '<div class="sectitle">' + ROOMS.hex.navn + '</div><div class="plancenter">' + hex + '</div>';
-    html += '<div class="sectitle">' + ROOMS.rows.navn + '</div>' + rowGridWordTable(l.row) + boardTableHtml();
+    html += '<div class="sectitle">' + ROOMS.rows.navn + '</div>' + boardTableHtml() + rowGridWordTable(l.row);
 
     var outside = g.bundles.filter(function(b, k){ return k >= FIRE_TABLES.length || b.members.length > SEAT_LETTERS.length; });
     if(outside.length){
@@ -689,7 +697,7 @@
       'table.rowgrid{width:100%; border-collapse:collapse;}' +
       'table.rowgrid th{width:8%; font-size:7pt; background:#dfe7f0; padding:2pt 3pt; border:1px solid #aaa; text-align:left;}' +
       'table.rowgrid td{font-size:7pt; font-weight:bold; padding:2.5pt 1.5pt; border:1px solid #ccc; text-align:center;}' +
-      'table.boardbar{width:74%; margin:5pt auto 0; border-collapse:collapse;}' +
+      'table.boardbar{width:74%; margin:0 auto 5pt;border-collapse:collapse;}' +
       'table.boardbar td{border:1.5px solid #334155; background:#f1f5f9; text-align:center; font-weight:bold; font-size:7.5pt; color:#334155; padding:2.5pt;}' +
       '.pagebreak{page-break-before:always;}';
   }
@@ -819,7 +827,7 @@
     bundleMembers: bundleMembers, unitLabels: unitLabels, bundleSizes: bundleSizes,
     pairUnit: pairUnit, trioUnit: trioUnit,
     compositions: compositions, packBalanced: packBalanced, capacityNote: capacityNote,
-    rowLabel: rowLabel, rowSeats: rowSeats, rowColumns: rowColumns,
+    rowLabel: rowLabel, rowSeats: rowSeats, rowsFromBoard: rowsFromBoard, rowColumns: rowColumns,
     roomSeating: roomSeating, planSvg: planSvg, seatingNote: seatingNote,
     padRaggedRow: padRaggedRow,
     bundleColumns: bundleColumns, bundleRoleMap: bundleRoleMap, groupCardTable: groupCardTable,

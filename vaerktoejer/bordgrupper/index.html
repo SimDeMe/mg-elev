@@ -281,7 +281,7 @@
   svg.plan .pseat.swap-done .seat-bg{animation:seatFlash 1.4s ease-out;}
   svg.plan [data-u]{outline:none !important;}
   @keyframes seatFlash{ from{ fill:#facc15; } }
-  .board{max-width:640px; margin:18px auto 0; padding:8px; text-align:center; font-weight:600; color:#334155; border:2px solid #334155; border-radius:4px; background:#f1f5f9; letter-spacing:.04em;}
+  .board{max-width:640px; margin:0 auto 18px;padding:8px; text-align:center; font-weight:600; color:#334155; border:2px solid #334155; border-radius:4px; background:#f1f5f9; letter-spacing:.04em;}
 
   .tables{display:flex; flex-direction:column; gap:22px;}
   .table-block h2{font-size:1.05rem; margin:0 0 10px;}
@@ -567,7 +567,7 @@ Elev 28</textarea>
 
 <p class="sidefod"><a href="faerdige.html">Har du allerede grupperne? Hent dem i samme format</a></p>
 
-<script src="visning.js?v=2026-10-23c"></script>
+<script src="visning.js?v=2026-12-08"></script>
 <script>
 (function(){
   var CATEGORY_MAX = 9;
@@ -1478,16 +1478,16 @@ Elev 28</textarea>
 
   function renderRowGrid(container, tables){
     var cols = rowColumns(tables);
-    tables.forEach(function(table, ti){
+    BG.rowsFromBoard(tables).forEach(function(r){
       var block = document.createElement('div');
       block.className = 'table-block';
       var h = document.createElement('h2');
-      h.textContent = rowLabel(ti) + ' (' + table.size + ' elever)';
+      h.textContent = rowLabel(r.ti) + ' (' + r.table.size + ' elever)';
       block.appendChild(h);
       var grid = document.createElement('div');
       grid.className = 'row-grid';
       grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0,1fr))';
-      rowSeats(table).forEach(function(s){
+      r.seats.forEach(function(s){
         var seat = renderSeat(s.name, s.ref, s.i);
         seat.style.background = s.tint;
         grid.appendChild(seat);
@@ -1511,14 +1511,14 @@ Elev 28</textarea>
     });
     var view = byId('view-rows');
     view.innerHTML = '';
-    var rows = document.createElement('div');
-    rows.className = 'tables';
-    renderRowGrid(rows, l.row);
-    view.appendChild(rows);
     var board = document.createElement('div');
     board.className = 'board';
     board.textContent = 'lærer / tavle / projektor';
     view.appendChild(board);
+    var rows = document.createElement('div');
+    rows.className = 'tables';
+    renderRowGrid(rows, l.row);
+    view.appendChild(rows);
     BG.ROOM_KEYS.forEach(function(room){
       byId('note-' + room).textContent = BG.seatingNote(room, g, l);
     });
